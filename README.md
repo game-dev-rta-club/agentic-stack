@@ -13,18 +13,26 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 制作中はエージェントが実物と見本を比べ、差の大きいところから直します。依頼者は、できあがったものを見てレビューできます。
 
+## 同じ問題が繰り返されるとき
+
+**どこを改善するか迷っている場合**は、[environment-improvement](skills/environment-improvement/SKILL.md) を使います。まず今回の成果物をどう直せばよいかを具体化し、どの工程で、なぜ差が生まれたかを分析します。たとえば、案内の締切を「金曜」から「金曜17時まで」に直したいとします。原稿に時刻まで書かれていれば、掲載時の出力処理を調べます。
+
+**直したいスキルが決まっている場合**は、[skill-improvement](skills/skill-improvement/SKILL.md) を使います。たとえば算数のヒントが「もう一度考えてみよう」だけなら、どの指示が影響したかを確かめて書き換えます。旧版と新版を別々の会話で試し、子どもが自分で解くための手がかりを示せるか、答え合わせにも応じられるかを比べます。
+
+原因を調べてスキルに改善点が見つかったときは、二つを続けて使えます。改善をいつ始めるか、誰が変更をレビューして反映するかは利用先のプロジェクトで決めます。
+
 ## プロジェクトで使う
 
 導入方法を一つ選んでください。どちらも対象のプロジェクト内だけに設定します。同名のスキルがすでにある場合は、まずその内容と導入方法を確認してください。
 
 ### 一つのプロジェクトで試す
 
-[SKILL.md](skills/task-preparation/SKILL.md) を開き、GitHub の「Download raw file」で保存します。プロジェクトのルートを起点に、使うツールの場所にフォルダを作り、ファイルを置きます。
+上の説明から使いたいスキルのリンクを開き、GitHub の「Download raw file」で `SKILL.md` を保存します。プロジェクトのルートを起点に、ツールごとにスキルと同じ名前のフォルダを作り、ファイルを置きます。
 
-- Codex　`.agents/skills/task-preparation/SKILL.md`
-- Claude Code　`.claude/skills/task-preparation/SKILL.md`
+- Codex　`.agents/skills/<スキル名>/SKILL.md`
+- Claude Code　`.claude/skills/<スキル名>/SKILL.md`
 
-この方法では、更新時もファイルを入れ替えます。
+たとえば Codex で着手前の対話を試すなら、`.agents/skills/task-preparation/SKILL.md` に置きます。この方法では、更新時もファイルを入れ替えます。
 
 ### チームで同じ版を使う
 
@@ -37,13 +45,16 @@ Git の submodule で使う版を固定し、両ツールから同じファイ�
 printf 'URL > ' && IFS= read -r url && git submodule add -- "$url" .agentic-stack
 ```
 
-取得が成功したら、次のコマンドでリンクを作成します。
+取得が成功したら、次のコマンドでリンクを作成します。必要なスキルだけを導入する場合は、`for` 行に使いたい名前だけを残してください。
 
 ```sh
 mkdir -p .agents/skills .claude/skills
-ln -s ../../.agentic-stack/skills/task-preparation .agents/skills/
-ln -s ../../.agentic-stack/skills/task-preparation .claude/skills/
-git add .gitmodules .agentic-stack .agents/skills/task-preparation .claude/skills/task-preparation
+for skill in task-preparation environment-improvement skill-improvement; do
+  ln -s "../../.agentic-stack/skills/$skill" .agents/skills/
+  ln -s "../../.agentic-stack/skills/$skill" .claude/skills/
+  git add ".agents/skills/$skill" ".claude/skills/$skill"
+done
+git add .gitmodules .agentic-stack
 ```
 
 変更を確認して、導入先のプロジェクトでコミットします。ほかのメンバーは clone や pull の後に、プロジェクトのルートで記録済みの版を取得します。
@@ -54,11 +65,13 @@ git submodule update --init -- .agentic-stack
 
 ## 使い始める
 
-プロジェクト内で新しいセッションを開き、Codex では `$task-preparation`、Claude Code では `/task-preparation` を入力して、候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
+プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/environment-improvement` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
 
-普段の会話からも使いたいときは、プロジェクトの `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）に、使うタイミングを一文添えます。
+普段の会話からも使いたいときは、プロジェクトの `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）に、導入したスキルをいつ使うか書き添えます。
 
 > 依頼を受けてタスクに取りかかるときや、相談から実行に移るときは、着手前に task-preparation を使ってください。説明や相談だけのときは対象外です。
+>
+> 制作のどこを改善するか調べるときは environment-improvement を、既存のスキルを見直すときは skill-improvement を使ってください。
 
 「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
 
@@ -73,6 +86,8 @@ git diff --submodule=log -- .agentic-stack
 ```
 
 差分を確認し、新しいセッションで試してから、`git add .agentic-stack` で導入先のコミットに含めます。ほかのメンバーは pull 後に、導入時と同じ `git submodule update --init -- .agentic-stack` を実行します。
+
+すでに `task-preparation` を使っているプロジェクトで改善用のスキルを追加する場合は、更新後に導入手順の `for` 行に新しい名前だけを残して、リンク作成のブロックを実行します。
 
 ## スキルを改善する
 
