@@ -73,12 +73,16 @@ git submodule update --init -- .agentic-stack
 
 プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/problem-analysis` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
 
-普段の会話からも使いたいときは、[instructions/AGENTS.md](instructions/AGENTS.md) にまとめた呼び出し条件を使います。上記の submodule で全スキルを導入した場合は、プロジェクトのルートから同じ版の指示を直接参照できます。
+普段の会話からも使いたいときは、[instructions/agentic-stack/AGENTS.md](instructions/agentic-stack/AGENTS.md) にまとめた呼び出し条件を使います。
 
-- Codex では、既存の `AGENTS.md` や `AGENTS.override.md` がない場合に、`ln -s .agentic-stack/instructions/AGENTS.md AGENTS.md` でリンクを作ります。
-- Claude Code では、`CLAUDE.md` に `@.agentic-stack/instructions/AGENTS.md` を一行で書きます。
+`instructions/` をコピーする場合は、ほかのパッケージと共存できるように `instructions/agentic-stack/AGENTS.md` の階層を保ちます。ルートの指示から参照するかは導入先で決めます。
 
-一部のスキルだけを使う場合や、既存の指示に追記したい場合は、必要な項目だけを `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）にコピーします。更新時はコピーした部分をスキルと同じ版の `instructions/AGENTS.md` と見比べてください。
+上記の submodule で全スキルを導入した場合は、プロジェクトのルートから同じ版の指示を直接参照できます。
+
+- Codex では、既存の `AGENTS.md` や `AGENTS.override.md` がない場合に、`ln -s .agentic-stack/instructions/agentic-stack/AGENTS.md AGENTS.md` でリンクを作ります。
+- Claude Code では、`CLAUDE.md` に `@.agentic-stack/instructions/agentic-stack/AGENTS.md` を一行で書きます。
+
+一部のスキルだけを使う場合や、既存の指示に追記したい場合は、必要な項目だけを `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）にコピーします。更新時はコピーした部分をスキルと同じ版の `instructions/agentic-stack/AGENTS.md` と見比べてください。
 
 「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
 
@@ -100,7 +104,7 @@ git diff --submodule=log -- .agentic-stack
 
 ## スキルを改善する
 
-`skills/<名前>/SKILL.md` が各スキルの正本です。[instructions/AGENTS.md](instructions/AGENTS.md) には、各スキルの `name` と `description` を原文のまま名前順に並べます。
+`skills/<名前>/SKILL.md` が各スキルの正本です。[instructions/agentic-stack/AGENTS.md](instructions/agentic-stack/AGENTS.md) には、各スキルの `name` と `description` を原文のまま名前順に並べます。
 
 スキルを追加・削除・改名したときや、`description` を変更したときは、リポジトリのルートで次のコマンドを実行し、生成した一覧も一緒にコミットしてください。Ruby の標準ライブラリだけで実行できます。
 

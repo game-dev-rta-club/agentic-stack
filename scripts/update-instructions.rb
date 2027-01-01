@@ -6,7 +6,7 @@ require "yaml"
 abort "Usage: ruby scripts/update-instructions.rb [--check]" unless ARGV.empty? || ARGV == ["--check"]
 
 Dir.chdir(File.expand_path("..", __dir__))
-target = "instructions/AGENTS.md"
+target = "instructions/agentic-stack/AGENTS.md"
 
 skills = Dir.glob("skills/*/SKILL.md").map { |path| File.dirname(path) }
 entries = skills.sort.map do |folder|
