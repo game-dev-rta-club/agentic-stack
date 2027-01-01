@@ -145,6 +145,13 @@ class CodexSessionStartTest < Minitest::Test
     end
   end
 
+  def test_thoughtful_reply_ships_its_review_guide
+    folder = File.expand_path("../skills/thoughtful-reply", __dir__)
+    guide = "references/review.md"
+    assert_includes File.read(File.join(folder, "SKILL.md")), "](#{guide})"
+    refute_empty File.read(File.join(folder, guide)).strip
+  end
+
   def test_setup_is_idempotent_and_keeps_other_hooks
     FileUtils.mkdir_p(File.dirname(@settings))
     other = { "matcher" => "resume", "hooks" => [{ "type" => "command", "command" => "echo done" }] }
@@ -159,6 +166,14 @@ class CodexSessionStartTest < Minitest::Test
     assert_equal "^startup$", CodexHookSetup::ENTRY["matcher"]
     refute File.exist?(File.join(@root, ".claude"))
     refute File.exist?(File.join(@root, ".codex/config.toml"))
+  end
+
+  def test_setup_does_not_claim_duplicate_hooks_are_ready
+    FileUtils.mkdir_p(File.dirname(@settings))
+    original = JSON.generate("hooks" => { "SessionStart" => [CodexHookSetup::ENTRY] * 2 })
+    File.write(@settings, original)
+    assert_raises(RuntimeError) { CodexHookSetup.install(@root) }
+    assert_equal original, File.read(@settings)
   end
 
   def test_setup_preserves_invalid_or_conflicting_settings

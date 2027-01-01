@@ -25,17 +25,30 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 ## 返信の前にひといきつく
 
-[thoughtful-reply](skills/thoughtful-reply/SKILL.md) を使うと、エージェントは返信の要点を途中経過として一度チャットに書き出し、返答や実装が依頼の目的に沿っているかを振り返ります。変更を伴う場合は、影響の見落としや過剰な対応がないかも確かめます。
+[thoughtful-reply](skills/thoughtful-reply/SKILL.md) は、必要な作業と確認を終えたら、相手が知りたい答えを先に一度チャットで伝え、[見直しの観点](skills/thoughtful-reply/references/review.md) に沿って返答や実装を振り返るためのスキルです。変更の影響や過剰な対応があれば、作業や本回答に反映します。
+
+「訳文だけ」といった指定がある場合や、ひと言で答えが済む場合は本回答だけを返します。要点を別のメッセージとして返せるかは、利用するエージェントや会話の環境にもよります。
 
 ## Orca の bot で使う
 
-1. [Agent Package Manager for Orca](https://github.com/game-dev-rta-club/orca-agent-package-manager)（v0.17.0 以降）に `game-dev-rta-club/agentic-stack` を登録します。Codex にスキルの使いどころも伝えたい場合は、設定の「インストール対象」で `skills/` に加えて `hooks/` を選びます。
-2. 導入したい bot を開き、パッケージ一覧で「インストールをbotに依頼」を押します。スキルは bot の `skills/` に入り、Codex と Claude Code から同じファイルを使えます。
-3. `hooks/` を選んだ場合は、コピーが終わったら、その bot のホームチャットで次のように依頼してください。
+### 1. インストール対象を選ぶ
 
-> この bot で agentic-stack の Codex 用フックを使いたいです。`hooks/agentic-stack/` の内容を確認して `ruby hooks/agentic-stack/setup.rb` で登録し、承認状態を教えてください。
+[Agent Package Manager for Orca](https://github.com/game-dev-rta-club/orca-agent-package-manager) に `game-dev-rta-club/agentic-stack` を登録します。スキルだけなら初期設定のままで使えます。Codex の会話開始時にスキルの使いどころも伝える場合は、「インストール対象」に `hooks/` を追加します。
 
-Package Manager の「最新」はファイルが配布元と一致しているという意味です。フックの承認は利用する bot ごとに必要です。承認後、新しい Codex の会話を始めると案内が入ります。スキルだけを更新したときは、フックの再登録は不要です。
+### 2. 導入を依頼する
+
+導入先の bot を開き、パッケージ一覧からインストールまたは更新を依頼します。スキルは bot の `skills/` に入り、Codex と Claude Code で共有できます。
+
+- **「コピーと Codex への登録を依頼」と表示される場合**（v0.18.0 以降）は、Claude Code が担当しても Codex 用フックの登録まで依頼に含まれます。Claude Code 自体のフック設定は変わりません。
+- **「そのままコピー」と表示される場合**や、以前にファイルをコピーしただけの場合は、次のように依頼してください。
+
+> この bot の `hooks/agentic-stack/` にある2ファイルを確認し、`ruby hooks/agentic-stack/setup.rb` で Codex 用フックを登録してください。登録と承認の状態を分けて教えてください。
+
+### 3. 登録と承認を確認する
+
+Package Manager の「最新」は配布ファイルの照合結果です。`hooks/` を選んだら、bot のルートにある `.codex/hooks.json` に `agentic-stack` の `SessionStart` が1件だけ登録されたことを確認します。
+
+Codex でこの bot のフォルダを信頼し、`/hooks` でコマンドを確認して[承認](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)します。次に始める新しい会話からスキルの一覧が入ります。スキルだけを更新した場合、フックの再登録は不要です。
 
 ## プロジェクトで使う
 
@@ -56,7 +69,7 @@ Codex 用の `.agents/skills/` と Claude Code 用の `.claude/skills/` にス�
 
 [SessionStart フック](https://learn.chatgpt.com/docs/hooks#sessionstart) を使うと、新しい会話を始めたときに一度だけ、プロジェクトで使えるスキルの名前と説明が Codex に届きます。どれを使うかは Codex が依頼に応じて判断します。Claude Code の動作や、各スキルの本文は変わりません。
 
-スキルとフックは別々に導入します。以下は macOS・Linux・WSL で、Git、Ruby、Codex CLI を利用できる場合の手順です。導入先のルートで実行し、`../agentic-stack` はこのリポジトリを取得した場所に合わせてください。
+スキルとフックは別々に導入します。以下は macOS・Linux・WSL で、Git、Ruby、Codex CLI を利用できる場合の手順です。[フック本体](hooks/agentic-stack/codex-session-start.rb) と [設定用スクリプト](hooks/agentic-stack/setup.rb) を確認してから、導入先のルートで実行します。`../agentic-stack` はこのリポジトリを取得した場所に合わせてください。
 
 ```sh
 mkdir -p hooks
@@ -64,7 +77,7 @@ cp -R ../agentic-stack/hooks/agentic-stack hooks/
 ruby hooks/agentic-stack/setup.rb
 ```
 
-1. [フック本体](hooks/agentic-stack/codex-session-start.rb) と、[設定用スクリプト](hooks/agentic-stack/setup.rb) が追加した `.codex/hooks.json` の内容を確認します。既存のフックは残り、同じ設定を再度追加しても重複しません。
+1. `.codex/hooks.json` に `agentic-stack` の `SessionStart` が1件あることを確認します。既存のフックは残り、同じ設定を再度追加しても重複しません。重複や競合があるときは既存の設定を保持して停止します。
 2. プロジェクトを信頼したうえで、Codex の `/hooks` から該当する `SessionStart` を[承認](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)し、新しい会話を始めます。既存の会話の再開時やメッセージごとの実行はありません。
 3. チームで使う場合は `hooks/agentic-stack/` と `.codex/hooks.json` を Git で共有します。承認は各自の環境で行います。スクリプトの更新時も、変更内容を確認してください。
 
