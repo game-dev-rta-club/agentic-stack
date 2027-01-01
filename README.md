@@ -15,7 +15,7 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 ## 同じ問題が繰り返されるとき
 
-**どこを改善するか迷っている場合**は、[environment-improvement](skills/environment-improvement/SKILL.md) を使います。まず今回の成果物をどう直せばよいかを具体化し、どの工程で、なぜ差が生まれたかを分析します。たとえば、案内の締切を「金曜」から「金曜17時まで」に直したいとします。原稿に時刻まで書かれていれば、掲載時の出力処理を調べます。
+**どこを改善するか迷っている場合**は、[problem-analysis](skills/problem-analysis/SKILL.md) を使います。まず今回の成果物をどう直せばよいかを具体化し、どの工程で、なぜ差が生まれたかを分析します。たとえば、案内の締切を「金曜」から「金曜17時まで」に直したいとします。原稿に時刻まで書かれていれば、掲載時の出力処理を調べます。
 
 **直したいスキルが決まっている場合**は、[skill-improvement](skills/skill-improvement/SKILL.md) を使います。たとえば算数のヒントが「もう一度考えてみよう」だけなら、どの指示が影響したかを確かめて書き換えます。旧版と新版を別々の会話で試し、子どもが自分で解くための手がかりを示せるか、答え合わせにも応じられるかを比べます。
 
@@ -49,7 +49,7 @@ printf 'URL > ' && IFS= read -r url && git submodule add -- "$url" .agentic-stac
 
 ```sh
 mkdir -p .agents/skills .claude/skills
-for skill in task-preparation environment-improvement skill-improvement; do
+for skill in task-preparation problem-analysis skill-improvement; do
   ln -s "../../.agentic-stack/skills/$skill" .agents/skills/
   ln -s "../../.agentic-stack/skills/$skill" .claude/skills/
   git add ".agents/skills/$skill" ".claude/skills/$skill"
@@ -65,13 +65,13 @@ git submodule update --init -- .agentic-stack
 
 ## 使い始める
 
-プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/environment-improvement` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
+プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/problem-analysis` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
 
 普段の会話からも使いたいときは、プロジェクトの `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）に、導入したスキルをいつ使うか書き添えます。
 
 > 依頼を受けてタスクに取りかかるときや、相談から実行に移るときは、着手前に task-preparation を使ってください。説明や相談だけのときは対象外です。
 >
-> 制作のどこを改善するか調べるときは environment-improvement を、既存のスキルを見直すときは skill-improvement を使ってください。
+> 制作のどこを改善するか調べるときは problem-analysis を、既存のスキルを見直すときは skill-improvement を使ってください。
 
 「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
 

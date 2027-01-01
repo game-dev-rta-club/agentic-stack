@@ -1,5 +1,5 @@
 ---
-name: environment-improvement
+name: problem-analysis
 description: Use when diagnosing problems in a production process or choosing how to improve it. 制作環境の改善、繰り返す手戻りの原因調査、再発防止策の検討に使う。
 ---
 
