@@ -23,6 +23,10 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 原因を調べてスキルに改善点が見つかったときは、二つを続けて使えます。改善をいつ始めるか、誰が変更をレビューして反映するかは利用先のプロジェクトで決めます。
 
+## 返信の前にひといきつく
+
+[thoughtful-reply](skills/thoughtful-reply/SKILL.md) を使うと、エージェントは返信の要点を途中経過として一度チャットに書き出し、返答や実装が依頼の目的に沿っているかを振り返ります。変更を伴う場合は、影響の見落としや過剰な対応がないかも確かめます。
+
 ## プロジェクトで使う
 
 導入方法を一つ選んでください。どちらも対象のプロジェクト内だけに設定します。同名のスキルがすでにある場合は、まずその内容と導入方法を確認してください。
@@ -51,7 +55,7 @@ printf 'URL > ' && IFS= read -r url && git submodule add -- "$url" .agentic-stac
 
 ```sh
 mkdir -p .agents/skills .claude/skills
-for skill in task-preparation problem-analysis skill-improvement; do
+for skill in task-preparation problem-analysis skill-improvement thoughtful-reply; do
   ln -s "../../.agentic-stack/skills/$skill" .agents/skills/
   ln -s "../../.agentic-stack/skills/$skill" .claude/skills/
   git add ".agents/skills/$skill" ".claude/skills/$skill"
@@ -74,6 +78,8 @@ git submodule update --init -- .agentic-stack
 > 依頼を受けてタスクに取りかかるときや、相談から実行に移るときは、着手前に task-preparation を使ってください。説明や相談だけのときは対象外です。
 >
 > 課題を見つけたときや、指摘を受けて原因を分析するときは problem-analysis を使ってください。既存のスキルを見直すときは skill-improvement を使ってください。
+>
+> 質問への回答や計画の提案、作業結果の報告をまとめるときは thoughtful-reply を使ってください。
 
 「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
 
@@ -89,7 +95,7 @@ git diff --submodule=log -- .agentic-stack
 
 差分を確認し、新しいセッションで試してから、`git add .agentic-stack` で導入先のコミットに含めます。ほかのメンバーは pull 後に、導入時と同じ `git submodule update --init -- .agentic-stack` を実行します。
 
-すでに `task-preparation` を使っているプロジェクトで改善用のスキルを追加する場合は、更新後に導入手順の `for` 行に新しい名前だけを残して、リンク作成のブロックを実行します。
+導入済みのプロジェクトにスキルを追加する場合は、更新後に導入手順の `for` 行に追加するスキル名だけを残して、リンク作成のブロックを実行します。
 
 **旧版からの移行**　`environment-improvement` は `problem-analysis` に改名しました。ファイルをコピーして使っている場合は、フォルダ名を変更し、`SKILL.md` を新版に入れ替えます。シンボリックリンクの場合は、リンク名と参照先の両方を変更します。`AGENTS.md` や `CLAUDE.md` に書いた旧名も更新してください。
 
