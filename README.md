@@ -73,13 +73,12 @@ git submodule update --init -- .agentic-stack
 
 プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/problem-analysis` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
 
-普段の会話からも使いたいときは、プロジェクトの `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）に、導入したスキルをいつ使うか書き添えます。
+普段の会話からも使いたいときは、[instructions/AGENTS.md](instructions/AGENTS.md) にまとめた呼び出し条件を使います。上記の submodule で全スキルを導入した場合は、プロジェクトのルートから同じ版の指示を直接参照できます。
 
-> 依頼を受けてタスクに取りかかるときや、相談から実行に移るときは、着手前に task-preparation を使ってください。説明や相談だけのときは対象外です。
->
-> 課題を見つけたときや、指摘を受けて原因を分析するときは problem-analysis を使ってください。既存のスキルを見直すときは skill-improvement を使ってください。
->
-> 質問への回答や計画の提案、作業結果の報告をまとめるときは thoughtful-reply を使ってください。
+- Codex では、既存の `AGENTS.md` や `AGENTS.override.md` がない場合に、`ln -s .agentic-stack/instructions/AGENTS.md AGENTS.md` でリンクを作ります。
+- Claude Code では、`CLAUDE.md` に `@.agentic-stack/instructions/AGENTS.md` を一行で書きます。
+
+一部のスキルだけを使う場合や、既存の指示に追記したい場合は、必要な項目だけを `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）にコピーします。更新時はコピーした部分をスキルと同じ版の `instructions/AGENTS.md` と見比べてください。
 
 「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
 
@@ -101,6 +100,16 @@ git diff --submodule=log -- .agentic-stack
 
 ## スキルを改善する
 
-`skills/<名前>/SKILL.md` が各スキルの正本です。実際の依頼で困った点をもとに小さく変更し、前の会話を知らない新しいセッションで試します。変更を提案するときは、困っていたことと、試して分かったことを添えてください。
+`skills/<名前>/SKILL.md` が各スキルの正本です。[instructions/AGENTS.md](instructions/AGENTS.md) には、各スキルの `name` と `description` を原文のまま名前順に並べます。
+
+スキルを追加・削除・改名したときや、`description` を変更したときは、リポジトリのルートで次のコマンドを実行し、生成した一覧も一緒にコミットしてください。Ruby の標準ライブラリだけで実行できます。
+
+```sh
+ruby scripts/update-instructions.rb
+```
+
+GitHub Actions はプルリクエストと `main` への push で一覧の更新漏れを検出します。手元でも `ruby scripts/update-instructions.rb --check` でファイルを書き換えずに確認できます。
+
+実際の依頼で困った点をもとに小さく変更し、前の会話を知らない新しいセッションで試します。変更を提案するときは、困っていたことと、試して分かったことを添えてください。
 
 [Claude Code のスキル](https://code.claude.com/docs/en/skills) · [Codex のスキル](https://learn.chatgpt.com/docs/build-skills) · [Agent Skills 仕様](https://agentskills.io/specification)
