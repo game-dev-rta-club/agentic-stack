@@ -29,91 +29,61 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 ## プロジェクトで使う
 
-導入方法を一つ選んでください。どちらも対象のプロジェクト内だけに設定します。同名のスキルがすでにある場合は、まずその内容と導入方法を確認してください。
+### スキルを導入する
 
-### 一つのプロジェクトで試す
-
-上の説明から使いたいスキルのリンクを開き、GitHub の「Download raw file」で `SKILL.md` を保存します。プロジェクトのルートを起点に、ツールごとにスキルと同じ名前のフォルダを作り、ファイルを置きます。
-
-- Codex　`.agents/skills/<スキル名>/SKILL.md`
-- Claude Code　`.claude/skills/<スキル名>/SKILL.md`
-
-たとえば Codex で着手前の対話を試すなら、`.agents/skills/task-preparation/SKILL.md` に置きます。この方法では、更新時もファイルを入れ替えます。
-
-### チームで同じ版を使う
-
-Git の submodule で使う版を固定し、両ツールから同じファイルを参照します。以下は macOS・Linux・WSL 向けです。
-
-1. このリポジトリの「Code」から HTTPS の URL をコピーします。
-2. 導入先の Git プロジェクトのルートで、次の一行を実行します。入力を求められたら URL を貼り付けてください。
+Node.js と Git が使える環境で、導入先のプロジェクトのルートから [skills CLI](https://github.com/vercel-labs/skills) を実行します。同名のスキルがある場合は、先に下の更新手順を確認してください。
 
 ```sh
-printf 'URL > ' && IFS= read -r url && git submodule add -- "$url" .agentic-stack
+npx --yes skills@1.13.1 add game-dev-rta-club/agentic-stack \
+  --agent codex claude-code --copy --skill '*' --yes --no-gitignore
 ```
 
-取得が成功したら、次のコマンドでリンクを作成します。必要なスキルだけを導入する場合は、`for` 行に使いたい名前だけを残してください。
+Codex 用の `.agents/skills/` と Claude Code 用の `.claude/skills/` にスキルが入り、ルートに `skills-lock.json` ができます。一部だけ試す場合は `--skill '*'` を、たとえば `--skill task-preparation` に替えます。
+
+プロジェクト内で新しい会話を開き、Codex では `$task-preparation`、Claude Code では `/task-preparation` が候補に出るか確かめてください。「一緒にゲームを作ってほしい」と依頼すると、最初の返事で着手前に決める二つのことと、今答える一つの質問を確認できます。
+
+### Codex の会話開始時に使いどころを伝える（任意）
+
+[SessionStart フック](https://learn.chatgpt.com/docs/hooks#sessionstart) を使うと、新しい会話を始めたときに一度だけ、プロジェクトで使えるスキルの名前と説明が Codex に届きます。どれを使うかは Codex が依頼に応じて判断します。Claude Code の動作や、各スキルの本文は変わりません。
+
+スキルとフックは別々に導入します。以下は macOS・Linux・WSL で、Git、Ruby、Codex CLI を利用できる場合の手順です。導入先のルートで実行し、`../agentic-stack` はこのリポジトリを取得した場所に合わせてください。
 
 ```sh
-mkdir -p .agents/skills .claude/skills
-for skill in task-preparation problem-analysis skill-improvement thoughtful-reply; do
-  ln -s "../../.agentic-stack/skills/$skill" .agents/skills/
-  ln -s "../../.agentic-stack/skills/$skill" .claude/skills/
-  git add ".agents/skills/$skill" ".claude/skills/$skill"
-done
-git add .gitmodules .agentic-stack
+mkdir -p hooks
+cp -R ../agentic-stack/hooks/agentic-stack hooks/
+ruby hooks/agentic-stack/setup.rb
 ```
 
-変更を確認して、導入先のプロジェクトでコミットします。ほかのメンバーは clone や pull の後に、プロジェクトのルートで記録済みの版を取得します。
+1. [フック本体](hooks/agentic-stack/codex-session-start.rb) と、[設定用スクリプト](hooks/agentic-stack/setup.rb) が追加した `.codex/hooks.json` の内容を確認します。既存のフックは残り、同じ設定を再度追加しても重複しません。
+2. プロジェクトを信頼したうえで、Codex の `/hooks` から該当する `SessionStart` を[承認](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)し、新しい会話を始めます。既存の会話の再開時やメッセージごとの実行はありません。
+3. チームで使う場合は `hooks/agentic-stack/` と `.codex/hooks.json` を Git で共有します。承認は各自の環境で行います。スクリプトの更新時も、変更内容を確認してください。
 
-```sh
-git submodule update --init -- .agentic-stack
-```
+フックはローカルの `codex app-server` に [`skills/list`](https://learn.chatgpt.com/docs/app-server#skills) を問い合わせ、`.agents/skills/<名前>/SKILL.md` にある有効なスキルを調べます。ほかの配布元のスキルも対象です。ユーザー共通のスキルを追加で案内することはありません。対象がない場合や Codex の設定を確認できない場合は一覧を省略します。
 
-## 使い始める
+#### 手動で使うスキルを一覧から外す
 
-プロジェクト内で新しいセッションを開き、Codex では `$`、Claude Code では `/` に続けてスキル名を入力します。たとえば `$task-preparation` や `/problem-analysis` が候補に表示されるか確認します。リンクで導入したスキルは、両ツールで認識されていても `gh skill list` に表示されないことがあります。
+次のどれかに当てはまるスキルは、フックに掲載しません。
 
-普段の会話からも使いたいときは、[instructions/agentic-stack/AGENTS.md](instructions/agentic-stack/AGENTS.md) にまとめた呼び出し条件を使います。
+| 設定場所 | 一覧から外す設定 |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill) の `SKILL.md` 冒頭の YAML | `disable-model-invocation: true` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills#optional-metadata) の `agents/openai.yaml` | `policy` の下に `allow_implicit_invocation: false` |
+| Codex 本体のスキル設定 | 名前またはパスで `enabled = false` |
 
-`instructions/` をコピーする場合は、ほかのパッケージと共存できるように `instructions/agentic-stack/AGENTS.md` の階層を保ちます。ルートの指示から参照するかは導入先で決めます。
-
-上記の submodule で全スキルを導入した場合は、プロジェクトのルートから同じ版の指示を直接参照できます。
-
-- Codex では、既存の `AGENTS.md` や `AGENTS.override.md` がない場合に、`ln -s .agentic-stack/instructions/agentic-stack/AGENTS.md AGENTS.md` でリンクを作ります。
-- Claude Code では、`CLAUDE.md` に `@.agentic-stack/instructions/agentic-stack/AGENTS.md` を一行で書きます。
-
-一部のスキルだけを使う場合や、既存の指示に追記したい場合は、必要な項目だけを `AGENTS.md`（Codex）や `CLAUDE.md`（Claude Code）にコピーします。更新時はコピーした部分をスキルと同じ版の `instructions/agentic-stack/AGENTS.md` と見比べてください。
-
-「一緒にゲームを作ってほしい」と依頼してみてください。最初の返事で、着手前に決める二つのことと、今答える一つの質問が分かるかを確認できます。自動での呼び出しはエージェントの判断に依存します。
+両ツールの自動呼び出し設定を省略した場合、有効なスキルは一覧に入ります。Claude Code 側の指定だけでは、Codex 標準の候補に名前が残ります。両ツールとも手動でだけ使いたい場合は、それぞれの自動呼び出し設定を指定してください。
 
 ## チームで使う版を更新する
 
-submodule で導入した場合は、更新担当者が `git -C .agentic-stack status --short` で手元の変更がないことを確認してから、次のコマンドで `main` の最新版を取得します。
+導入コマンドの配布元を `game-dev-rta-club/agentic-stack@コミットSHA` に替えると、指定した版のスキルを取得できます。手元だけのファイルや編集を残すため、更新前には差分とリンク先を確認し、必要なら空の一時フォルダに導入して比較します。両ツールのスキルと `skills-lock.json` の差分を確認し、一緒にコミットします。
 
-```sh
-git -C .agentic-stack fetch origin main &&
-git -C .agentic-stack checkout --detach FETCH_HEAD &&
-git diff --submodule=log -- .agentic-stack
-```
+スキルを追加したり説明を直したりすると、フックは次の新規会話で最新の内容を読みます。フック自体を更新する場合だけ、`hooks/agentic-stack/` の変更も反映してください。
 
-差分を確認し、新しいセッションで試してから、`git add .agentic-stack` で導入先のコミットに含めます。ほかのメンバーは pull 後に、導入時と同じ `git submodule update --init -- .agentic-stack` を実行します。
-
-導入済みのプロジェクトにスキルを追加する場合は、更新後に導入手順の `for` 行に追加するスキル名だけを残して、リンク作成のブロックを実行します。
-
-**旧版からの移行**　`environment-improvement` は `problem-analysis` に改名しました。ファイルをコピーして使っている場合は、フォルダ名を変更し、`SKILL.md` を新版に入れ替えます。シンボリックリンクの場合は、リンク名と参照先の両方を変更します。`AGENTS.md` や `CLAUDE.md` に書いた旧名も更新してください。
+以前の submodule を使い続ける場合は、`.agentic-stack` の参照先を更新し、ほかのメンバーは pull 後に `git submodule update --init -- .agentic-stack` を実行してください。旧版のスキル一覧への参照やリンクが残っている場合は、その部分だけを外します。旧名 `environment-improvement` の参照は `problem-analysis` に変更してください。
 
 ## スキルを改善する
 
-`skills/<名前>/SKILL.md` が各スキルの正本です。[instructions/agentic-stack/AGENTS.md](instructions/agentic-stack/AGENTS.md) には、各スキルの `name` と `description` を原文のまま名前順に並べます。
+`skills/<名前>/SKILL.md` が各スキルの正本です。実際の依頼で困った点をもとに小さく変更し、前の会話を知らない新しいセッションで試します。変更を提案するときは、困っていたことと、試して分かったことを添えてください。
 
-スキルを追加・削除・改名したときや、`description` を変更したときは、リポジトリのルートで次のコマンドを実行し、生成した一覧も一緒にコミットしてください。Ruby の標準ライブラリだけで実行できます。
-
-```sh
-ruby scripts/update-instructions.rb
-```
-
-GitHub Actions はプルリクエストと `main` への push で一覧の更新漏れを検出します。手元でも `ruby scripts/update-instructions.rb --check` でファイルを書き換えずに確認できます。
-
-実際の依頼で困った点をもとに小さく変更し、前の会話を知らない新しいセッションで試します。変更を提案するときは、困っていたことと、試して分かったことを添えてください。
+`ruby test/codex_session_start_test.rb` でスキルの名前と説明、フックの対象、設定の追加を検証できます。プルリクエストと `main` への push でも同じテストが動きます。
 
 [Claude Code のスキル](https://code.claude.com/docs/en/skills) · [Codex のスキル](https://learn.chatgpt.com/docs/build-skills) · [Agent Skills 仕様](https://agentskills.io/specification)
