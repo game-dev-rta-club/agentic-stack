@@ -27,6 +27,16 @@ AIエージェントと仕事を進めるためのスキル集です。Claude Co
 
 [thoughtful-reply](skills/thoughtful-reply/SKILL.md) を使うと、エージェントは返信の要点を途中経過として一度チャットに書き出し、返答や実装が依頼の目的に沿っているかを振り返ります。変更を伴う場合は、影響の見落としや過剰な対応がないかも確かめます。
 
+## Orca の bot で使う
+
+1. [Agent Package Manager for Orca](https://github.com/game-dev-rta-club/orca-agent-package-manager)（v0.17.0 以降）に `game-dev-rta-club/agentic-stack` を登録します。Codex にスキルの使いどころも伝えたい場合は、設定の「インストール対象」で `skills/` に加えて `hooks/` を選びます。
+2. 導入したい bot を開き、パッケージ一覧で「インストールをbotに依頼」を押します。スキルは bot の `skills/` に入り、Codex と Claude Code から同じファイルを使えます。
+3. `hooks/` を選んだ場合は、コピーが終わったら、その bot のホームチャットで次のように依頼してください。
+
+> この bot で agentic-stack の Codex 用フックを使いたいです。`hooks/agentic-stack/` の内容を確認して `ruby hooks/agentic-stack/setup.rb` で登録し、承認状態を教えてください。
+
+Package Manager の「最新」はファイルが配布元と一致しているという意味です。フックの承認は利用する bot ごとに必要です。承認後、新しい Codex の会話を始めると案内が入ります。スキルだけを更新したときは、フックの再登録は不要です。
+
 ## プロジェクトで使う
 
 ### スキルを導入する
