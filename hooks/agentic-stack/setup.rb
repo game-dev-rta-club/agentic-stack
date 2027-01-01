@@ -27,9 +27,10 @@ module CodexHookSetup
     raise "hooks の形式をご確認ください。" unless hooks.is_a?(Hash)
     entries = hooks.fetch("SessionStart") { hooks["SessionStart"] = [] }
     raise "SessionStart の形式をご確認ください。" unless entries.is_a?(Array)
-    return false if entries.include?(ENTRY)
+    matching = entries.select { |entry| JSON.generate(entry).include?(SCRIPT) }
+    return false if matching == [ENTRY]
 
-    if entries.any? { |entry| JSON.generate(entry).include?(SCRIPT) }
+    if matching.any?
       raise "同じフックの設定がすでにあります。既存の設定をご確認ください。"
     end
     entries << ENTRY
@@ -50,7 +51,7 @@ if $PROGRAM_NAME == __FILE__
   begin
     changed = CodexHookSetup.install(File.expand_path("../..", __dir__))
     puts changed ? ".codex/hooks.json に追加しました。" : "設定済みです。"
-    puts "Codex で /hooks を開き、SessionStart の内容を確認して承認してください。"
+    puts "Codex でこのフォルダの信頼状態と /hooks の SessionStart を確認してください。登録と承認は別の操作です。"
   rescue StandardError => e
     abort "設定を変更できませんでした。#{e.message}"
   end
