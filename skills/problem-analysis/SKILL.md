@@ -1,6 +1,6 @@
 ---
 name: problem-analysis
-description: Use when you discover or analyze a problem, whether a user points it out, a result differs from expectations, or you notice it during your own work. Identify the root cause and turn the problem into a concrete solution.
+description: Use for every revision request, even a minor edit, and whenever a user reports a problem or you notice one yourself. Trace the root cause and identify a concrete way to prevent the problem from recurring.
 ---
 
 課題の再発を防ぐために、作業環境のどこを改善すればよいかを見極め、修正と確認の手順を決める。
