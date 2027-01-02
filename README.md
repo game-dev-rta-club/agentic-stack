@@ -2,16 +2,16 @@
 
 AIエージェントと仕事を進めるためのスキル集です。Claude Code と Codex で使えます。
 
-## task-preparation で着手前に整理すること
+## action-planning で行動を始める前に計画する
 
-「一緒にゲームを作ってほしい」のように、まだ考えがまとまっていない段階から依頼できます。[task-preparation](skills/task-preparation/SKILL.md) を使うと、エージェントが着手前の対話で次の二つを整理します。
+[action-planning](skills/action-planning/SKILL.md) を使うと、エージェントは共同編集者として、次の二つを整理してから行動を始めます。短い返答から、調査、実装、分析、自分で気づいた課題への対応まで、同じ手順で考えます。
 
-- **実現したいこと（What）**　何を、何のために、どこまで作るか。
-- **クオリティライン（How good）**　どんな仕上がりを目指し、何と比べて確かめるか。
+- **実現したいこと（What）**　何のために、何を実現したいか。
+- **クオリティライン（How good）**　どこまで実現し、どんな水準に届けば十分か。
 
-仕上がりを言葉にしづらいときは、エージェントが見本を探したり、小さな試作品を用意したりします。目的と仕上がりがすでに明確なら、そのまま制作に移ります。
+この二つが Action Plan です。エージェントは必要な情報を集め、自分で最善の案を選んで進めます。依頼者が一緒に考えたいときや、意向が分からず判断によって成果が大きく変わるときは、着手前に案をもとに話し合います。
 
-制作中はエージェントが実物と見本を比べ、差の大きいところから直します。依頼者は、できあがったものを見てレビューできます。
+たとえば、三つの変更をまとめて依頼したら、三つとも目的と仕上がりを整理してから最初の変更に着手します。
 
 ## 課題に気づいたとき
 
@@ -61,9 +61,9 @@ npx --yes skills@1.13.1 add game-dev-rta-club/agentic-stack \
   --agent codex claude-code --copy --skill '*' --yes --no-gitignore
 ```
 
-Codex 用の `.agents/skills/` と Claude Code 用の `.claude/skills/` にスキルが入り、ルートに `skills-lock.json` ができます。一部だけ試す場合は `--skill '*'` を、たとえば `--skill task-preparation` に替えます。
+Codex 用の `.agents/skills/` と Claude Code 用の `.claude/skills/` にスキルが入り、ルートに `skills-lock.json` ができます。一部だけ試す場合は `--skill '*'` を、たとえば `--skill action-planning` に替えます。
 
-プロジェクト内で新しい会話を開き、Codex では `$task-preparation`、Claude Code では `/task-preparation` が候補に出るか確かめてください。「一緒にゲームを作ってほしい」と依頼すると、最初の返事で着手前に決める二つのことと、今答える一つの質問を確認できます。
+プロジェクト内で新しい会話を開き、Codex では `$action-planning`、Claude Code では `/action-planning` が候補に出るか確かめてください。
 
 ### Codex の会話開始時に使いどころを伝える（任意）
 
@@ -100,6 +100,8 @@ ruby hooks/agentic-stack/setup.rb
 導入コマンドの配布元を `game-dev-rta-club/agentic-stack@コミットSHA` に替えると、指定した版のスキルを取得できます。手元だけのファイルや編集を残すため、更新前には差分とリンク先を確認し、必要なら空の一時フォルダに導入して比較します。両ツールのスキルと `skills-lock.json` の差分を確認し、一緒にコミットします。
 
 スキルを追加したり説明を直したりすると、フックは次の新規会話で最新の内容を読みます。フック自体を更新する場合だけ、`hooks/agentic-stack/` の変更も反映してください。
+
+旧名 `task-preparation` から更新する場合は、新しい `action-planning` の導入を確認し、指示やリンクの参照先を切り替えてください。旧名のコピーやリンクが残った場合は、手元の変更を確認してから旧名の分だけを外し、`skills-lock.json` も確認します。
 
 以前の submodule を使い続ける場合は、`.agentic-stack` の参照先を更新し、ほかのメンバーは pull 後に `git submodule update --init -- .agentic-stack` を実行してください。旧版のスキル一覧への参照やリンクが残っている場合は、その部分だけを外します。旧名 `environment-improvement` の参照は `problem-analysis` に変更してください。
 
